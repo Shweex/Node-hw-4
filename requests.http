@@ -1,0 +1,161 @@
+@baseUrl = http://localhost:3000
+@accessToken = {{login.response.body.accessToken}}
+@refreshToken = {{login.response.body.refreshToken}}
+
+### POST /auth/register — реєстрація першого користувача
+# @name register
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "username": "ivan_petrenko",
+  "password": "password123",
+  "name": "Іван"
+}
+
+### POST /auth/register — дублікат username (409)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "username": "ivan_petrenko",
+  "password": "password123",
+  "name": "Іван Петренко"
+}
+
+### POST /auth/register — реєстрація другого користувача
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "username": "maria_koval",
+  "password": "password456",
+  "name": "Марія"
+}
+
+### POST /auth/login — вхід
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "ivan_petrenko",
+  "password": "password123"
+}
+
+### POST /auth/login — невірні облікові дані (401)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "ivan_petrenko",
+  "password": "wrongpassword"
+}
+
+### POST /auth/refresh — оновлення токена через тіло запиту
+POST {{baseUrl}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### GET /auth/me — профіль поточного користувача
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{accessToken}}
+
+### GET /auth/me — без токена (401)
+GET {{baseUrl}}/auth/me
+
+### POST /auth/logout — вихід
+POST {{baseUrl}}/auth/logout
+Authorization: Bearer {{accessToken}}
+
+### GET /announcements — публічний список
+GET {{baseUrl}}/announcements
+
+### GET /announcements/:id — публічне отримання
+GET {{baseUrl}}/announcements/1
+
+### POST /announcements — створення з токеном
+POST {{baseUrl}}/announcements
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Продам ноутбук ASUS",
+  "description": "Відмінний стан, 16GB RAM, SSD 512GB",
+  "price": 18000,
+  "category": "sale",
+  "contactInfo": "0991234567"
+}
+
+### POST /announcements — без токена (401)
+POST {{baseUrl}}/announcements
+Content-Type: application/json
+
+{
+  "title": "Продам ноутбук ASUS",
+  "description": "Відмінний стан, 16GB RAM, SSD 512GB",
+  "price": 18000,
+  "category": "sale",
+  "contactInfo": "0991234567"
+}
+
+### PATCH /announcements/:id — оновлення власного оголошення
+PATCH {{baseUrl}}/announcements/1
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "price": 17000,
+  "title": "Продам ноутбук ASUS (знижка)"
+}
+
+### PATCH /announcements/:id — без токена (401)
+PATCH {{baseUrl}}/announcements/1
+Content-Type: application/json
+
+{
+  "price": 15000
+}
+
+### POST /auth/login — вхід другого користувача (для тесту ownership)
+# @name mariaLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "maria_koval",
+  "password": "password456"
+}
+
+### POST /announcements — створення оголошення другим користувачем
+POST {{baseUrl}}/announcements
+Authorization: Bearer {{mariaLogin.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Продам велосипед",
+  "description": "Гірський велосипед у хорошому стані",
+  "price": 5000,
+  "category": "sale",
+  "contactInfo": "0997654321"
+}
+
+### PATCH /announcements/:id — чуже оголошення (403)
+PATCH {{baseUrl}}/announcements/2
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "price": 1000
+}
+
+### DELETE /announcements/:id — чуже оголошення (403)
+DELETE {{baseUrl}}/announcements/2
+Authorization: Bearer {{accessToken}}
+
+### DELETE /announcements/:id — видалення власного оголошення
+DELETE {{baseUrl}}/announcements/1
+Authorization: Bearer {{accessToken}}

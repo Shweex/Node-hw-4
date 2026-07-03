@@ -1,0 +1,30 @@
+{
+  "name": "announcement-board-api",
+  "version": "1.0.0",
+  "description": "REST API для дошки оголошень з JWT автентифікацією",
+  "type": "module",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node --watch app.js",
+    "prisma:migrate": "prisma migrate dev",
+    "postinstall": "prisma generate"
+  },
+  "keywords": ["express", "prisma", "rest-api", "swagger", "jwt"],
+  "license": "ISC",
+  "dependencies": {
+    "@prisma/adapter-better-sqlite3": "^6.9.0",
+    "@prisma/client": "^6.9.0",
+    "bcrypt": "^6.0.0",
+    "better-sqlite3": "^11.10.0",
+    "celebrate": "^15.0.3",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.5.0",
+    "express": "^5.1.0",
+    "http-errors": "^2.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "prisma": "^6.9.0",
+    "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-express": "^5.0.1"
+  }
+}
